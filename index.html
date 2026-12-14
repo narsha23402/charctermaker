@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>주인공 그리기 프롬프트</title>
+<meta name="claude:search" content="모둠 카드뉴스에 쓸 주인공 이미지 프롬프트와 4장면 프롬프트를 만들어 주는 수업용 도구. 주인공 탭에서 외모와 그림체를 고르면 기준 이미지 프롬프트와 모둠 공통 주인공 문장이 생기고, 카드뉴스 탭에서 주제와 4장면을 적으면 장면별 이미지 프롬프트를 복사할 수 있다. 노란 바탕의 밝은 활동지 느낌.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fffdf6,#17150f);--ink:light-dark(#1d1b16,#f4efe1);--sub:light-dark(#5c564a,#bdb5a2);
+--sun:light-dark(#ffd23f,#3a300c);--line:light-dark(#e6dfcc,#3a362c);--card:light-dark(#fff,#221f17);
+--hot:light-dark(#e8452c,#ff7a62);--teal:light-dark(#137a7a,#5cc9c4);--field:light-dark(#fff,#1b1912)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--sun);padding-block:22px 0}
+header h1{font-size:clamp(30px,5vw,46px)}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+#logo{flex:none;user-select:none;-webkit-tap-highlight-color:transparent}
+header p{margin:6px 0 16px;color:var(--ink);opacity:.85}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{font:inherit;font-family:Jua,sans-serif;font-size:19px;border:0;padding:12px 22px;border-radius:14px 14px 0 0;background:transparent;color:var(--ink);cursor:pointer;min-height:48px}
+nav button[aria-selected=true]{background:var(--bg)}
+nav button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.chip:focus-within{outline:3px solid var(--teal);outline-offset:2px}
+main{padding-block:24px 56px}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:18px}
+.panel+.panel{margin-top:16px}
+.panel h2{font-size:24px;margin-bottom:10px}
+.panel h3{font-size:19px;margin:14px 0 6px}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:520px){.f{grid-template-columns:minmax(0,1fr)}}
+.f .w{grid-column:1/-1}
+label{display:block;font-weight:700;font-size:14px;margin-bottom:4px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{resize:vertical;min-height:72px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0;min-height:0}
+.chip span{display:inline-block;padding:9px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--field);font-size:15px;min-height:42px}
+.chip input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chk{display:flex;align-items:center;gap:10px;font-size:16px;min-height:44px;cursor:pointer}
+.chk input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--hot)}
+.note{font-size:14px;color:var(--sub);margin:4px 0 0}
+.out{position:sticky;top:12px}
+@media(max-width:860px){.out{position:static}}
+.pbox{background:var(--sun);border-radius:16px;padding:16px}
+.pbox+.pbox{margin-top:14px}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.ph h3{font-size:20px;margin:0}
+pre{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;margin:0;background:var(--card);border-radius:10px;padding:12px;font:15px/1.6 "Noto Sans KR",sans-serif;max-height:420px;overflow:auto}
+.btn{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 16px;min-height:44px;background:var(--ink);color:var(--bg);cursor:pointer;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.done{background:var(--teal)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:20px}
+@media(max-width:700px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mini{aspect-ratio:1;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px;background:var(--card);border:2px solid var(--ink);overflow:hidden}
+.mini b{font-family:Jua,sans-serif;font-weight:400;font-size:20px}
+.mini small{font-size:13px;color:var(--sub)}
+.mini p{margin:auto 0 0;font-size:14px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.mini.c1{border-color:var(--hot)}.mini.c2{border-color:#8a6fd1}.mini.c3{border-color:var(--teal)}.mini.c4{border-color:#e09b00}
+.sc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:860px){.sc{grid-template-columns:minmax(0,1fr)}}
+.tag{display:inline-block;font-family:Jua,sans-serif;font-size:22px;padding:2px 12px;border-radius:10px;color:#fff;margin-right:8px}
+.t1{background:var(--hot)}.t2{background:#8a6fd1}.t3{background:var(--teal)}.t4{background:#e09b00}
+[hidden]{display:none!important}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px;padding:0;list-style:none}
+.steps li{background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px}
+.steps li b{color:var(--hot)}
+@media(prefers-reduced-motion:no-preference){.btn{transition:background .2s}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="brand">
+   <svg id="logo" viewBox="0 0 64 64" width="52" height="52" aria-hidden="true">
+    <rect x="18" y="6" width="38" height="44" rx="7" fill="#137a7a" transform="rotate(10 37 28)"/>
+    <rect x="12" y="10" width="38" height="44" rx="7" fill="#8a6fd1" transform="rotate(-4 31 32)"/>
+    <rect x="8" y="14" width="40" height="44" rx="7" fill="#e8452c"/>
+    <circle cx="28" cy="32" r="11" fill="#fff"/>
+    <path d="M17 30c2-9 20-11 22 0c-4-4-10-6-22 0z" fill="#1d1b16"/>
+    <circle cx="24" cy="33" r="1.7" fill="#1d1b16"/><circle cx="32" cy="33" r="1.7" fill="#1d1b16"/>
+    <path d="M24 37.5q4 3 8 0" stroke="#1d1b16" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <rect x="14" y="47" width="28" height="4" rx="2" fill="#fff" opacity=".85"/>
+   </svg>
+   <h1>주인공 그리기 프롬프트</h1>
+  </div>
+  <nav role="tablist">
+   <button role="tab" id="tab-hero" aria-selected="true" data-t="hero">① 주인공 만들기</button>
+   <button role="tab" id="tab-cards" aria-selected="false" data-t="cards" hidden>② 카드뉴스 4장면</button>
+  </nav>
+ </div>
+</header>
+
+<main class="band">
+<div class="wrap">
+
+<!-- 탭 1 -->
+<section id="p-hero" role="tabpanel" aria-labelledby="tab-hero">
+ <ul class="steps">
+  <li><b>1</b> 모둠이 함께 주인공을 정한다</li>
+  <li><b>2</b> 기준 이미지 프롬프트로 주인공을 만든다</li>
+  <li><b>3</b> 주인공 확정 버튼을 누른다</li>
+ </ul>
+ <div class="grid">
+  <div>
+   <div class="panel">
+    <h2>누구인가요?</h2>
+    <div class="f">
+     <div><label for="team">모둠 이름</label><input id="team" placeholder="예: 3모둠 지구지킴이"></div>
+     <div><label for="kind">주인공 종류</label>
+      <select id="kind"><option>중학생</option><option>초등학생</option><option>어른</option><option>동물 캐릭터</option><option>로봇 캐릭터</option><option>직접 입력</option></select></div>
+     <div class="w" id="kindEtcBox" hidden><label for="kindEtc">주인공 종류 직접 쓰기</label><input id="kindEtc" placeholder="예: 고등학생 형, 할머니, 우주에서 온 외계인, 말하는 나무"></div>
+     <div><label for="name">주인공 이름</label><input id="name" placeholder="예: 하루"></div>
+     <div><label for="gender">성별</label>
+      <select id="gender"><option>여자</option><option>남자</option><option>정하지 않음</option></select></div>
+     <div class="w" id="animalBox" hidden><label for="animal">어떤 동물 · 로봇인가요?</label><input id="animal" placeholder="예: 두 발로 걷는 아기 판다, 둥근 몸의 작은 청소 로봇"></div>
+    </div>
+   </div>
+   <div class="panel">
+    <h2>어떻게 생겼나요?</h2>
+    <div class="f">
+     <div><label for="hair">머리 모양 · 색</label><input id="hair" placeholder="예: 짧은 갈색 단발"></div>
+     <div><label for="face">얼굴 특징</label><input id="face" placeholder="예: 동그란 안경, 큰 눈"></div>
+     <div><label for="top">윗옷</label><input id="top" placeholder="예: 노란 후드티"></div>
+     <div><label for="bottom">아랫옷 · 신발</label><input id="bottom" placeholder="예: 청바지, 초록 운동화"></div>
+     <div><label for="item">늘 가지고 다니는 물건</label><input id="item" placeholder="예: 하늘색 텀블러"></div>
+     <div><label for="color">주인공 대표 색</label><input id="color" placeholder="예: 노랑"></div>
+    </div>
+    <h3>성격 (여러 개)</h3>
+    <div class="chips" id="pers"></div>
+    <div style="margin-top:10px"><label for="persEtc">성격 직접 쓰기 (여러 개면 쉼표로)</label><input id="persEtc" placeholder="예: 끈기 있음, 정리를 잘함"></div>
+   </div>
+   <div class="panel">
+    <h2>그림체</h2>
+    <div class="chips" id="style"></div>
+    <div id="styleEtcBox" hidden style="margin-top:10px"><label for="styleEtc">그림체 직접 쓰기</label><input id="styleEtc" placeholder="예: 크레파스로 그린 그림"></div>
+    <p class="note">모둠원 모두 같은 그림체를 써야 카드 4장이 한 작품처럼 보여요.</p>
+   </div>
+   <div class="row" style="margin-top:16px">
+    <button class="btn ghost" id="sample" type="button">예시로 채우기</button>
+    <button class="btn ghost" id="reset" type="button">모두 지우기</button>
+   </div>
+  </div>
+
+  <div class="out">
+   <div class="pbox">
+    <div class="ph"><h3>주인공 기준 이미지 프롬프트</h3><button class="btn" data-copy="refOut" type="button">복사</button></div>
+    <pre id="refOut"></pre>
+    <p class="note" style="color:inherit">모둠 대표 1명이 AI에 넣어 주인공 그림을 만들고, 마음에 드는 그림을 모둠원과 나눠요.</p>
+   </div>
+   <div class="panel" style="margin-top:14px">
+    <h2>주인공이 정해졌나요?</h2>
+    <p class="note" style="margin-bottom:12px">확정하면 지금 주인공 설정이 모둠 주인공으로 저장돼요. 주인공을 고쳤다면 다시 눌러요.</p>
+    <button class="btn" id="confirm" type="button" style="width:100%;font-size:18px;background:var(--hot);color:#fff">주인공 확정</button>
+    <p class="note" id="confirmNote" aria-live="polite"></p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 탭 2 -->
+<section id="p-cards" role="tabpanel" aria-labelledby="tab-cards" hidden>
+ <ul class="steps">
+  <li><b>1</b> 모둠 주인공 문장을 붙여 넣는다</li>
+  <li><b>2</b> 주제와 4장의 흐름을 함께 정한다</li>
+  <li><b>3</b> 내가 원하는 장면을 자유롭게 쓴다</li>
+  <li><b>4</b> 완성된 프롬프트를 복사해 Gemini에 붙여 넣는다</li>
+ </ul>
+ <div class="panel">
+  <h2>모둠이 함께 정해요</h2>
+  <div class="f">
+   <div class="w"><label for="fixIn">모둠 주인공 문장</label>
+    <textarea id="fixIn" rows="4" placeholder="① 주인공 만들기 탭에서 '주인공 확정'을 누르면 여기에 들어와요"></textarea>
+    <p class="note" id="pullNote">① 주인공 만들기 탭에서 '주인공 확정'을 누르면 여기에 들어와요. 다른 모둠원은 대표에게 받은 문장을 그대로 붙여 넣어요.</p>
+   </div>
+   <div class="w"><label for="topic">카드뉴스 주제 (우리 모둠이 고른 문제)</label><input id="topic" placeholder="예: 급식 잔반 줄이기"></div>
+   <div><label for="who">보는 사람</label><input id="who" placeholder="예: 우리 학교 학생들"></div>
+   <div><label for="msg">핵심 메시지</label><input id="msg" placeholder="예: 먹을 만큼만 받으면 모두가 웃어요"></div>
+   <div><label for="ratio">이미지 비율</label>
+    <select id="ratio"><option value="1:1">1:1 정사각형 (인스타 카드뉴스)</option><option value="4:5">4:5 세로형</option><option value="3:4">3:4 세로형</option></select></div>
+   <div><label for="space">카드 제목 넣을 자리</label>
+    <select id="space"><option value="위쪽">위쪽 비워 두기</option><option value="아래쪽">아래쪽 비워 두기</option><option value="">비우지 않기</option></select></div>
+   <div class="w"><label class="chk" for="noText"><input type="checkbox" id="noText" checked> 이미지 안에 글자 · 말풍선 넣지 않기</label>
+    <p class="note">체크하면 4장 프롬프트 모두에 "이미지 안에 글자, 숫자, 말풍선, 로고를 넣지 마"가 들어가요. 글은 Canva에서 직접 넣어요.</p></div>
+  </div>
+ </div>
+
+ <h2 style="font-size:28px;margin:28px 0 12px">우리 카드뉴스 4장 흐름</h2>
+ <div class="strip" id="strip"></div>
+ <div id="scenes"></div>
+</section>
+
+<p class="note" style="margin-top:28px">입력한 내용은 이 기기의 브라우저에만 저장돼요. 다른 모둠원 기기와 자동으로 공유되지 않아요.</p>
+</div>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const KEY='cardnews-hero-v2';
+const PERS=['밝음','호기심 많음','다정함','용감함','조용함','장난꾸러기','책임감 강함','걱정 많음'];
+const STYLES=[
+ ['웹툰체','한국 웹툰 그림체, 깔끔한 선, 단순한 명암'],
+ ['동화책 그림','따뜻한 동화책 일러스트, 부드러운 색연필 느낌'],
+ ['플랫 일러스트','단순한 도형과 평평한 색의 플랫 일러스트'],
+ ['3D 캐릭터','둥글고 귀여운 3D 애니메이션 캐릭터'],
+ ['수채화','맑은 수채화 일러스트, 부드러운 번짐'],
+ ['클레이','점토로 만든 듯한 클레이 애니메이션 느낌'],
+ ['귀여운 SD 캐릭터','머리가 크고 몸이 작은 귀여운 SD(2등신) 캐릭터, 단순하고 밝은 색'],
+ ['파스텔 감성','부드러운 파스텔 톤의 감성 일러스트, 따뜻한 빛'],
+ ['인포그래픽','깔끔한 인포그래픽 스타일 일러스트, 단순한 아이콘 느낌과 선명한 색'],
+ ['미니멀 라인','검은 선 위주의 미니멀 라인 드로잉, 포인트 색 한두 개'],
+ ['손그림 낙서','펜과 마커로 쓱쓱 그린 듯한 손그림 낙서 스타일'],
+ ['아이소메트릭','위에서 비스듬히 내려다본 아이소메트릭 3D 일러스트'],
+ ['페이퍼 컷','색종이를 오려 붙인 듯한 페이퍼 컷 아트, 층층이 생긴 그림자'],
+ ['레트로 포스터','옛날 포스터 같은 레트로 일러스트, 거친 질감과 적은 색'],
+ ['팝아트','굵은 외곽선과 망점 무늬가 있는 팝아트 만화 스타일'],
+ ['실사 사진풍','실제 사진처럼 자연스러운 실사 스타일'],
+ ['직접 쓰기','']];
+const ROLES=[
+ ['문제','사람들이 겪는 문제 상황이 한눈에 보이게'],
+ ['반대 의견','해결을 어렵게 하는 걱정이나 다른 생각이 드러나게'],
+ ['해결방안','주인공이 해결 방법을 직접 실천하는 모습으로'],
+ ['달라진 모습','문제가 해결되어 달라진 밝은 모습으로']];
+const FEEL=['걱정','속상함','고민','놀람','결심','자신감','기쁨','뿌듯함'];
+const SHOT=['AI에게 맡기기','상반신이 보이게','전신이 보이게','얼굴 가까이 (클로즈업)','장소 전체가 보이게 멀리서'];
+const HERO=['team','kind','kindEtc','persEtc','name','gender','animal','hair','face','top','bottom','item','color','styleEtc'];
+const TOP=['fixIn','topic','who','msg','ratio','space'];
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const chip=(name,v,type,on)=>`<label class="chip"><input type="${type}" name="${name}" value="${esc(v)}"${on?' checked':''}><span>${esc(v)}</span></label>`;
+
+$('pers').innerHTML=PERS.map(p=>chip('pers',p,'checkbox')).join('');
+$('style').innerHTML=STYLES.map((s,i)=>chip('style',s[0],'radio',i==0)).join('');
+$('scenes').innerHTML=ROLES.map((r,i)=>{const n=i+1;return `
+<div class="panel" id="sc${n}">
+ <div class="sc">
+  <div>
+   <h2><span class="tag t${n}">${n}</span>${r[0]}</h2>
+   <p class="note">${r[1]}</p>
+   <div class="f" style="margin-top:12px">
+    <div><label for="owner${n}">담당 모둠원</label><input id="owner${n}" placeholder="이름"></div>
+    <div class="w"><label for="what${n}">내가 원하는 장면 (자유롭게 써요)</label><textarea id="what${n}" rows="4" placeholder="예: 급식실에서 하루가 잔반 통에 음식이 가득 쌓인 걸 보고 깜짝 놀란다. 옆에서 친구들이 식판에 남은 음식을 버리고 있다."></textarea>
+     <p class="note">어디서, 주인공이 무엇을 하는지, 누가 함께 나오는지 생각나는 대로 써요. 주인공의 생김새는 쓰지 않아도 자동으로 들어가요.</p></div>
+   </div>
+   <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">더 정하기 (선택)</summary>
+    <div class="f" style="margin-top:8px">
+     <div><label for="where${n}">장소</label><input id="where${n}" placeholder="예: 학교 급식실"></div>
+     <div><label for="shot${n}">구도</label><select id="shot${n}">${SHOT.map(s=>`<option>${s}</option>`).join('')}</select></div>
+     <div class="w"><label for="with${n}">함께 나오는 사람 · 물건</label><input id="with${n}" placeholder="예: 친구 두 명, 가득 찬 잔반 통"></div>
+    </div>
+    <h3>주인공의 표정 · 마음</h3>
+    <div class="chips">${FEEL.map(f=>chip('feel'+n,f,'radio')).join('')}</div>
+   </details>
+  </div>
+  <div class="pbox">
+   <div class="ph"><h3>${n}번 카드 프롬프트</h3><button class="btn" data-copy="out${n}" type="button">복사</button></div>
+   <pre id="out${n}"></pre>
+  </div>
+ </div>
+</div>`}).join('');
+
+const SC=[1,2,3,4].flatMap(n=>['owner','where','what','with','shot'].map(k=>k+n));
+const v=id=>$(id).value.trim();
+const checked=name=>[...document.querySelectorAll(`input[name="${name}"]:checked`)].map(e=>e.value);
+const isPerson=()=>!['동물 캐릭터','로봇 캐릭터','직접 입력'].includes(v('kind'));
+const isEtc=()=>v('kind')=='직접 입력';
+
+function styleText(){
+ const s=checked('style')[0]||'웹툰체';
+ if(s=='직접 쓰기')return v('styleEtc')||'(그림체를 적어 주세요)';
+ return STYLES.find(x=>x[0]==s)[1];
+}
+function heroLines(){
+ const L=[];
+ const who=isEtc()?(v('kindEtc')||'(주인공 종류를 적어 주세요)')+(v('gender')!='정하지 않음'?` (성별: ${v('gender')})`:''):isPerson()?`${v('kind')}${v('gender')!='정하지 않음'?' '+v('gender')+'아이':''}`.replace('어른 여자아이','어른 여자').replace('어른 남자아이','어른 남자'):(v('animal')||v('kind'));
+ L.push(`이름은 ${v('name')||'(이름)'}, ${who}`);
+ if(v('hair'))L.push(`머리: ${v('hair')}`);
+ if(v('face'))L.push(`얼굴: ${v('face')}`);
+ const cl=[v('top'),v('bottom')].filter(Boolean).join(', ');
+ if(cl)L.push(`옷: ${cl}`);
+ if(v('item'))L.push(`늘 가진 물건: ${v('item')}`);
+ if(v('color'))L.push(`대표 색: ${v('color')}`);
+ const p=[...checked('pers'),...v('persEtc').split(/[,，、]/).map(s=>s.trim()).filter(Boolean)];if(p.length)L.push(`성격: ${p.join(', ')}`);
+ return L;
+}
+function fixText(){
+ return `[주인공] ${heroLines().join(' / ')}\n[그림체] ${styleText()}\n모든 장면에서 주인공의 얼굴, 머리 모양, 옷, 색, 그림체를 똑같이 유지해 줘.`;
+}
+function refText(){
+ return `카드뉴스에 계속 나올 주인공 캐릭터의 기준 그림을 1장 그려 줘.\n\n${heroLines().map(l=>'- '+l).join('\n')}\n- 그림체: ${styleText()}\n\n주인공 한 명만, 정면을 보고 서 있는 전신 모습으로 그려 줘.\n배경은 흰색이나 아주 단순한 색으로 해 줘.\n이미지 안에 글자나 말풍선은 넣지 마.\n비율은 1:1 정사각형.`;
+}
+function sceneText(n){
+ const r=ROLES[n-1],fix=v('fixIn')||'(① 탭의 모둠 주인공 문장을 붙여 넣어 주세요)';
+ const feel=checked('feel'+n)[0];
+ const L=[`아래 주인공이 나오는 카드뉴스 4장 중 ${n}번째 카드 이미지를 1장 그려 줘.`,'',fix,''];
+ if(v('topic'))L.push(`[카드뉴스 주제] ${v('topic')}${v('msg')?' (핵심 메시지: '+v('msg')+')':''}`);
+ L.push(`[이 카드의 역할] ${r[0]} — ${r[1]} 그려 줘.`);
+ L.push('',`[학생이 원하는 장면]`,v('what'+n)||'(내가 원하는 장면을 적어 주세요)');
+ const more=[];
+ if(v('where'+n))more.push(`- 장소: ${v('where'+n)}`);
+ if(v('with'+n))more.push(`- 함께 나오는 것: ${v('with'+n)}`);
+ if(feel)more.push(`- 주인공 표정: ${feel}이 느껴지는 표정`);
+ if(v('shot'+n)!='AI에게 맡기기')more.push(`- 구도: ${v('shot'+n)}`);
+ if(more.length)L.push('','[장면에 더할 것]',...more);
+ if(v('who'))L.push('',`[보는 사람] ${v('who')} — 한눈에 이해되게`);
+ L.push('','[그릴 때 지켜 줘]',
+  '- 학생이 원하는 장면의 내용은 그대로 살리고, 빠지거나 어색한 부분은 카드의 역할에 맞게 자연스럽게 채워서 그려 줘.',
+  '- 주인공 그림을 함께 올렸다면, 그 그림과 같은 인물로 그려 줘.',
+  $('noText').checked?'- 대사나 생각은 표정과 몸짓으로만 보여 주고, 이미지 안에 글자, 숫자, 말풍선, 로고를 넣지 마.':'- 대사나 생각은 표정과 몸짓으로 잘 드러나게 그려 줘.');
+ if(v('space'))L.push(`- 카드 제목을 넣을 수 있게 ${v('space')}을 조금 비워 줘.`);
+ L.push(`- 비율은 ${v('ratio')}.`);
+ return L.join('\n');
+}
+function render(){
+ $('animalBox').hidden=isPerson()||isEtc();
+ $('kindEtcBox').hidden=!isEtc();
+ $('gender').disabled=!isPerson()&&!isEtc();
+ $('styleEtcBox').hidden=checked('style')[0]!='직접 쓰기';
+ $('refOut').textContent=refText();
+ for(let n=1;n<=4;n++)$('out'+n).textContent=sceneText(n);
+ $('strip').innerHTML=ROLES.map((r,i)=>{const n=i+1;return `<div class="mini c${n}"><b>${n} ${esc(r[0])}</b><small>${esc(v('owner'+n)||'담당자 미정')}</small><p>${esc(v('what'+n)||'아직 장면을 정하지 않았어요')}</p></div>`}).join('');
+ save();
+}
+function state(){
+ const o={};[...HERO,...TOP,...SC].forEach(id=>o[id]=$(id).value);
+ o.noText=$('noText').checked;o.pers=checked('pers');o.style=checked('style');[1,2,3,4].forEach(n=>o['feel'+n]=checked('feel'+n));
+ return o;
+}
+function apply(o){
+ [...HERO,...TOP,...SC].forEach(id=>{if(o[id]!=null)$(id).value=o[id]});
+ $('noText').checked=o.noText!==false;
+ document.querySelectorAll('.chip input').forEach(e=>{const a=o[e.name];if(a)e.checked=a.includes(e.value)});
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state()))}catch(e){}}
+
+const SAMPLE={team:'3모둠 지구지킴이',kind:'중학생',name:'하루',gender:'여자',hair:'짧은 갈색 단발',face:'동그란 안경, 큰 눈',top:'노란 후드티',bottom:'청바지, 초록 운동화',item:'하늘색 텀블러',color:'노랑',pers:['밝음','호기심 많음'],style:['플랫 일러스트'],
+ topic:'급식 잔반 줄이기',who:'우리 학교 학생들',msg:'먹을 만큼만 받으면 모두가 웃어요',ratio:'1:1',space:'위쪽',
+ owner1:'지우',what1:'점심시간 급식실에서 하루가 잔반 통에 음식이 산처럼 쌓인 걸 보고 깜짝 놀란다. 옆에서 친구들이 식판에 남은 음식을 버리고 있다.',
+ owner2:'서준',what2:'배식대 앞에서 친구가 조금만 받으면 나중에 배고플 거라며 걱정하고, 하루는 그 말을 듣고 고민한다.',feel2:['고민'],
+ owner3:'하린',what3:'하루가 배식대에서 먹을 만큼만 받겠다고 손으로 조금만 표시하고, 조리사님이 웃으며 조금 덜어 준다.',
+ owner4:'도윤',what4:'점심이 끝난 뒤 하루와 친구들이 깨끗하게 비운 식판을 들고 웃는다. 잔반 통은 거의 비어 있다.',shot4:'장소 전체가 보이게 멀리서'};
+
+function clearAll(){
+ [...HERO,...TOP,...SC].forEach(id=>{const e=$(id);e.value=e.tagName=='SELECT'?e.options[0].value:''});
+ document.querySelectorAll('.chip input').forEach(e=>e.checked=false);
+ document.querySelector('input[name=style]').checked=true;
+ $('noText').checked=true;
+}
+
+let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(saved)apply(saved);else{apply(SAMPLE);SAMPLE.fixIn=fixText();$('fixIn').value=SAMPLE.fixIn}
+
+document.addEventListener('input',render);
+document.addEventListener('change',render);
+$('sample').onclick=()=>{clearAll();apply(SAMPLE);$('fixIn').value=fixText();render()};
+$('reset').onclick=()=>{$('reset').textContent=='정말 지울까요?'?(clearAll(),render(),$('reset').textContent='모두 지우기'):($('reset').textContent='정말 지울까요?',setTimeout(()=>$('reset').textContent='모두 지우기',3000))};
+$('confirm').onclick=()=>{
+ $('fixIn').value=fixText();
+ $('pullNote').textContent='① 탭에서 확정한 주인공이 들어왔어요. 모둠원에게 이 문장을 복사해서 나눠 주세요.';
+ render();
+ if(unlocked){location.hash='cards';show('cards');scrollTo(0,0)}
+ else $('confirmNote').textContent='주인공이 확정됐어요! 이제 모둠이 함께 이 주인공이 나올 카드뉴스 장면을 생각해 봐요.';
+};
+
+async function copy(text,btn){
+ let ok=false;
+ try{await navigator.clipboard.writeText(text);ok=true}catch(e){
+  const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();
+  try{ok=document.execCommand('copy')}catch(e2){}t.remove();
+ }
+ const old=btn.textContent;btn.textContent=ok?'복사됨':'복사 실패 — 직접 선택해 주세요';btn.classList.toggle('done',ok);
+ setTimeout(()=>{btn.textContent=old;btn.classList.remove('done')},1600);
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-copy]');if(!b)return;
+ const k=b.dataset.copy;
+ const text=k=='all'?[1,2,3,4].map(n=>`===== ${n}번 카드 · ${ROLES[n-1][0]} =====\n`+sceneText(n)).join('\n\n'):$(k).textContent;
+ copy(text,b);
+});
+
+const UKEY='cardnews-hero-open';
+let unlocked=false;try{unlocked=localStorage.getItem(UKEY)=='1'}catch(e){}
+function setLock(on){
+ unlocked=on;try{localStorage.setItem(UKEY,on?'1':'0')}catch(e){}
+ $('tab-cards').hidden=!on;
+ if(on){location.hash='cards';show('cards')}else{show('hero');if(location.hash=='#cards'){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){location.hash='hero'}}}
+}
+$('tab-cards').hidden=!unlocked;
+let taps=0,tapTimer;
+$('logo').addEventListener('click',()=>{
+ taps++;clearTimeout(tapTimer);tapTimer=setTimeout(()=>taps=0,1500);
+ if(taps>=5){taps=0;setLock(!unlocked)}
+});
+function show(t){
+ if(t!='cards'||!unlocked)t='hero';
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t==t));
+ $('p-hero').hidden=t!='hero';$('p-cards').hidden=t!='cards';
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{location.hash=b.dataset.t;show(b.dataset.t)});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1));
+render();
+}
+</script>
+</body>
+</html>
